@@ -84,7 +84,14 @@ export default function Dashboard() {
           <Card>
             <Label>Getting started</Label>
             <Muted>{setupIntro()}</Muted>
-            {steps.map((x) => <Text key={x.label} style={{ marginBottom: 4, color: x.done ? colors.green : colors.ink }}>{x.done ? '✓' : '○'} {x.label}{x.done ? '' : ` (${x.where})`}</Text>)}
+            {steps.map((x) => x.done ? (
+              <Text key={x.label} style={{ marginBottom: 4, color: colors.green }}>✓ {x.label}</Text>
+            ) : (
+              <Pressable key={x.label} accessibilityRole="button" accessibilityHint={x.where} onPress={() => router.push(x.href as '/reports')} style={{ marginBottom: 8 }}>
+                <Text style={{ color: colors.ink }}>○ {x.label}</Text>
+                <Text style={{ color: colors.muted, fontSize: 13 }}>{x.where}</Text>
+              </Pressable>
+            ))}
           </Card>
         );
       })()}

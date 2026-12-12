@@ -21,6 +21,7 @@ describe('punch queue', () => {
   });
   it('detects network errors', () => {
     expect(isNetworkError({ message: 'TypeError: Network request failed' })).toBe(true);
+    expect(isNetworkError({ message: 'Load failed' })).toBe(true);
     expect(isNetworkError({ message: 'new row violates row-level security policy' })).toBe(false);
   });
   it('pendingOpen tracks the queued open shift', async () => {
@@ -79,6 +80,14 @@ describe('punch queue', () => {
     const r = await flush(st, s);
     expect(r.sent).toBe(0);
     expect(r.dropped[0].reason).toMatch(/one_open/);
+  });
+  it('a refused in-and-out pair reports both times, not just the clock-in', async () => {
+    const st = mem(); await enqueue(st, pin('b')); await enqueue(st, pout('b'));
+    const { s } = sender(() => ({ message: 'duplicate key value violates unique constraint "shifts_one_open_per_user"', code: '23505' }));
+    const r = await flush(st, s);
+    expect(r.sent).toBe(0);
+    expect(r.dropped.map((d) => d.punch.kind)).toEqual(['in', 'out']);
+    expect(st.q).toHaveLength(0);
   });
 });
 

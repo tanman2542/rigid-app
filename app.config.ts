@@ -14,7 +14,7 @@ const config: ExpoConfig = {
   name: isOwner ? 'RIGID Owner' : 'RIGID Crew',
   slug: isOwner ? 'rigid-owner' : 'rigid-crew',
   scheme: isOwner ? 'rigidowner' : 'rigidcrew',
-  version: '0.5.0',
+  version: '0.5.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',

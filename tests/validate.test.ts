@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cooldownLeft, isEmail, validateInvite, parseEmails, parseMoney, validateJob, validateShiftEdit, unknownEmailMessage, missingProfileMessage, pausedAccountMessage, notConnectedMessage } from '@core/index.ts';
+import { cooldownLeft, isEmail, validateInvite, parseEmails, parseMoney, validateJob, validateShiftEdit, unknownEmailMessage, missingProfileMessage, pausedAccountMessage, notConnectedMessage, signInCode } from '@core/index.ts';
 
 describe('validate', () => {
   it('emails', () => {
@@ -26,6 +26,13 @@ describe('validate', () => {
     expect(cooldownLeft(1000, 31_500)).toBe(30);
     expect(cooldownLeft(1000, 61_000)).toBe(0);
     expect(cooldownLeft(1000, 999_999)).toBe(0);
+  });
+  it('sign-in codes keep the digits from a pasted email', () => {
+    expect(signInCode('123 456')).toBe('123456');
+    expect(signInCode('code: 12345678 extra')).toBe('12345678');
+    expect(signInCode('123456789')).toBe('12345678');
+    expect(signInCode('abc')).toBe('');
+    expect(signInCode(null)).toBe('');
   });
   it('owner sign-in never tells Noah to ask Noah', () => {
     expect(unknownEmailMessage('crew')).toMatch(/Ask Noah/);

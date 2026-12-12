@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { friendlyError } from '@core/errors.ts';
 import { Button, ErrorText, Field, Muted, Screen } from '@/components/ui';
-import { cooldownLeft, isEmail, unknownEmailMessage } from '@core/validate.ts';
+import { cooldownLeft, isEmail, signInCode, unknownEmailMessage } from '@core/validate.ts';
 import { supabase } from '@/lib/supabase';
 import { variant } from '@/lib/env';
 
@@ -48,7 +48,8 @@ export default function SignIn() {
   async function verify() {
     setErr('');
     setBusy(true);
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
+    const token = signInCode(code);
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: 'email' });
     setBusy(false);
     if (error) setErr('That code did not work. Check it or send a new one.');
     else router.replace('/');
@@ -77,9 +78,9 @@ export default function SignIn() {
         ) : (
           <>
             <Muted>We sent a code to {email}.</Muted>
-            <Field label="Code" value={code} onChangeText={setCode} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={8} onSubmitEditing={verify} />
+            <Field label="Code" value={code} onChangeText={(t) => setCode(signInCode(t))} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={8} onSubmitEditing={verify} />
             <ErrorText>{err}</ErrorText>
-            <Button title="Sign in" onPress={verify} busy={busy} disabled={code.trim().length < 6} />
+            <Button title="Sign in" onPress={verify} busy={busy} disabled={signInCode(code).length < 6} />
             <Button title={wait > 0 ? `Send a new code in ${wait}s` : 'Send a new code'} kind="secondary" disabled={wait > 0} busy={busy} onPress={sendCode} />
             <Button title="Use a different email" kind="secondary" onPress={() => { setSent(false); setCode(''); }} />
           </>

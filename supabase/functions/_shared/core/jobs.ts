@@ -106,18 +106,19 @@ export function crewJobOrder<T extends { name: string; assigned?: boolean | null
   return [...jobs].sort((a, b) => Number(!!b.assigned) - Number(!!a.assigned) || a.name.localeCompare(b.name));
 }
 
-export interface SetupStep { label: string; where: string; done: boolean }
+export interface SetupStep { label: string; where: string; done: boolean; href: string }
 /** One line above the first-run list. */
 export function setupIntro(): string {
-  return 'Do these once, in order. This list goes away when they are done.';
+  return 'Do these once, in order. Tap an open line to go there. This list goes away when they are done.';
 }
-/** First-run checklist for the owner. Hidden once every step is done. */
-export function setupSteps(x: { reportEmail: string | null; jobs: Pick<Job, 'lat'>[]; people: { role: string; active: boolean }[] }): SetupStep[] {
+/** First-run checklist for the owner. Hidden once every step is done. href opens that step. */
+export function setupSteps(x: { reportEmail: string | null; jobs: (Pick<Job, 'lat'> & { id?: string })[]; people: { role: string; active: boolean }[] }): SetupStep[] {
+  const unpinned = x.jobs.find((j) => j.lat == null);
   return [
-    { label: 'Set the email that gets the hours report', where: 'Reports tab', done: !!x.reportEmail?.trim() },
-    { label: 'Add your first job, with the address and the price', where: 'Jobs tab', done: x.jobs.length > 0 },
-    { label: 'Stand at that job and tap Set pin here', where: 'open the job', done: x.jobs.some((j) => j.lat != null) },
-    { label: 'Add your crew, then text them how to sign in', where: 'Crew tab', done: x.people.some((p) => p.role !== 'owner' && p.active) },
+    { label: 'Set the email that gets the hours report', where: 'Reports tab', done: !!x.reportEmail?.trim(), href: '/reports' },
+    { label: 'Add your first job, with the address and the price', where: 'Jobs tab', done: x.jobs.length > 0, href: '/jobs' },
+    { label: 'Stand at that job and tap Set pin here', where: 'open the job', done: x.jobs.some((j) => j.lat != null), href: unpinned?.id ? `/jobs/${unpinned.id}` : '/jobs' },
+    { label: 'Add your crew, then text them how to sign in', where: 'Crew tab', done: x.people.some((p) => p.role !== 'owner' && p.active), href: '/crew' },
   ];
 }
 

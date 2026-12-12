@@ -15,7 +15,7 @@ export interface Sender {
 
 export function isNetworkError(e: { message?: string } | null | undefined): boolean {
   const m = (e?.message ?? '').toLowerCase();
-  return /network request failed|failed to fetch|fetch failed|network error|timed? ?out|offline|internet connection/.test(m);
+  return /network request failed|failed to fetch|fetch failed|network error|load failed|timed? ?out|offline|internet connection/.test(m);
 }
 
 /** RFC 4122 v4 id, so an offline shift has its id before the server sees it. */
@@ -105,6 +105,8 @@ export async function flush(store: QueueStore, sender: Sender): Promise<FlushRes
         if (st?.clock_out_at) { res.dropped.push({ punch: p, reason: `the shift was already closed${st.edit_reason ? ` (${st.edit_reason})` : ''} before your clock-out arrived` }); continue; }
       }
       res.dropped.push({ punch: p, reason: r.error.message });
+      // A paired clock-out was part of the same refused save. Don't skip its time.
+      if (consumed === 2) res.dropped.push({ punch: q[i + 1], reason: r.error.message });
       i += consumed - 1;
       continue;
     }

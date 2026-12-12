@@ -144,6 +144,7 @@ describe('setupSteps', () => {
     expect(setupIntro()).toMatch(/once/);
     expect(fresh.map((s) => s.label).join(' ')).toMatch(/email/);
     expect(fresh.map((s) => s.label).join(' ')).toMatch(/Set pin here/);
+    expect(setupSteps({ reportEmail: null, jobs: [{ id: 'j1', lat: null }], people: [] }).map((s) => s.href)).toEqual(['/reports', '/jobs', '/jobs/j1', '/crew']);
   });
 });
 

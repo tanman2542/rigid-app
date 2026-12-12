@@ -79,6 +79,11 @@ export function cooldownLeft(sentAtMs: number, nowMs: number, seconds = 60): num
   return Math.max(0, Math.ceil((sentAtMs + seconds * 1000 - nowMs) / 1000));
 }
 
+/** Email sign-in codes are digits. Drops spaces and words people paste from Mail. */
+export function signInCode(raw: string | null | undefined): string {
+  return (raw ?? '').replace(/\D/g, '').slice(0, 8);
+}
+
 /** Shown when the email is not a login yet. The owner app must not tell Noah to ask Noah. */
 export function unknownEmailMessage(app: 'crew' | 'owner'): string {
   return app === 'owner'

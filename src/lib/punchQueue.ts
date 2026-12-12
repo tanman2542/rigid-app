@@ -92,7 +92,15 @@ export async function flush(store: QueueStore, sender: Sender): Promise<FlushRes
       }
       if (p.kind === 'out' && sender.shiftState) {
         // The shift is already closed. If it was closed by this same offline clock-out (answer lost), it's sent.
-        const st = await sender.shiftState(p.shift_id).catch(() => null);
+        // A failed lookup (no signal) must keep the punch. Treating it as "not found" used to drop the clock-out.
+        let st: { clock_out_at: string | null; offline_out?: boolean | null; edit_reason?: string | null } | null;
+        try {
+          st = await sender.shiftState(p.shift_id);
+        } catch (e) {
+          const message = e instanceof Error ? e.message : String(e);
+          if (isNetworkError({ message })) break;
+          st = null;
+        }
         if (st?.clock_out_at && st.offline_out && !st.edit_reason) { res.sent += 1; continue; }
         if (st?.clock_out_at) { res.dropped.push({ punch: p, reason: `the shift was already closed${st.edit_reason ? ` (${st.edit_reason})` : ''} before your clock-out arrived` }); continue; }
       }

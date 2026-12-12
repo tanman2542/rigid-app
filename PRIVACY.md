@@ -35,4 +35,9 @@ Blank: Noah's business email and phone.
 - Owner app location text: "RIGID Owner uses your location only when you tap Set pin here, to save a job site location." No location is stored except the job pin.
 - Notifications are local reminders only (no push server), so no device token is collected.
 - Location purpose string shown to crew: "RIGID Crew records your location only at the moment you clock in or out, to confirm you are at the job site. It does not track you during the day."
+- Crew camera: "RIGID Crew uses the camera so you can attach a job site photo to your shift. Noah can see it. It is not posted publicly."
+- Crew photos: "RIGID Crew lets you choose a job site photo already on this iPhone to attach to your shift."
+- Owner camera: "RIGID Owner uses the camera so you can add a photo to a job. Photos stay in the app for you and are not posted publicly."
+- Owner photos: "RIGID Owner lets you choose a photo already on this iPhone to attach to a job."
+- The apps do not ask to use the microphone. The iPhone build does not turn on remote push. Reminders stay on the phone.
 - App Review note: the reviewer can't read an emailed code. Create a demo crew account with a password (Supabase dashboard > Authentication > Add user, with password), a demo job, and give the reviewer that email and password. The app's Sign in with a password button is for this. Use a separate demo owner account for the Owner app.

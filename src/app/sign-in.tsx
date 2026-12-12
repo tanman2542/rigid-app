@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { friendlyError } from '@core/errors.ts';
 import { Button, ErrorText, Field, Muted, Screen } from '@/components/ui';
-import { cooldownLeft, isEmail } from '@core/validate.ts';
+import { cooldownLeft, isEmail, unknownEmailMessage } from '@core/validate.ts';
 import { supabase } from '@/lib/supabase';
 import { variant } from '@/lib/env';
 
@@ -31,7 +31,7 @@ export default function SignIn() {
     // Only people Noah has invited can sign in (no self sign-up).
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } });
     setBusy(false);
-    if (error) setErr(error.message.includes('not found') || error.message.includes('Signups') ? 'That email is not on the crew list. Ask Noah to add you.' : friendlyError(error));
+    if (error) setErr(error.message.includes('not found') || error.message.includes('Signups') ? unknownEmailMessage(variant) : friendlyError(error));
     else { setSent(true); setSentAt(Date.now()); setNow(Date.now()); }
   }
 

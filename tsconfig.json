@@ -27,7 +27,7 @@
     "supabase/functions/send-report",
     "supabase/functions/invite-crew",
     "supabase/functions/types",
-    "tests/functions.test.ts", "tests/repo.test.ts",
+    "tests/functions.test.ts", "tests/repo.test.ts", "tests/device.test.ts",
     "tests/fakes",
     "supabase/functions/delete-account"
   ]

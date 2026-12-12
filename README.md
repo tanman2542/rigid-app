@@ -33,7 +33,7 @@ Runs typecheck, unit tests, database rule tests (needs Postgres 16 binaries) and
 3. In Auth settings: turn on email OTP, turn off public sign-ups (the app uses `shouldCreateUser: false`; crew are added with the Add to crew button).
 4. Create a Resend account, verify Noah's domain, then set function secrets: `RESEND_API_KEY`, `REPORT_FROM` (for example `RIGID Reports <reports@noahs-domain.com>`).
 5. Deploy functions: `supabase functions deploy send-report invite-crew delete-account`.
-6. Copy `.env.example` to `.env` with the project URL and anon key.
+6. Copy `.env.example` to `.env` for a local run (project URL and anon key). For an iPhone build, set those same two names as EAS environment variables, not in git: `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. A build without them stops instead of installing an app that cannot sign in.
 7. In Supabase Auth, add Noah's email as the first user (the first account becomes the owner). He signs in to RIGID Owner with an email code, then adds crew from the Crew tab.
 8. In RIGID Owner > Reports, set the report email and tap Send a test report now to confirm email works.
 9. For App Review, add one demo crew login with a password in Supabase Auth and put it in the review notes (see PRIVACY.md).
@@ -45,4 +45,4 @@ cp .env.example .env   # fill it in
 npx expo start              # crew app
 APP_VARIANT=owner npx expo start
 ```
-Location, camera and the photo picker need a development build (`npx eas-cli build -p ios --profile crew-dev` or `owner-dev`), not Expo Go.
+Location, camera and the photo picker need a development build (`npx eas-cli build -p ios --profile crew-dev` or `owner-dev`), not Expo Go. Those profiles use expo-dev-client, which is already installed.

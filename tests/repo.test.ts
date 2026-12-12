@@ -64,16 +64,31 @@ describe('repo hygiene', () => {
     expect(readFileSync(join(root, '.gitignore'), 'utf8')).toMatch(/^\.env$/m);
   });
   it('eas.json builds both apps with the right variant', () => {
-    const eas = JSON.parse(readFileSync(join(root, 'eas.json'), 'utf8')) as { build: Record<string, { env?: { APP_VARIANT?: string } }> };
+    const eas = JSON.parse(readFileSync(join(root, 'eas.json'), 'utf8')) as { build: Record<string, { env?: { APP_VARIANT?: string }; developmentClient?: boolean }> };
     for (const v of ['crew', 'owner']) {
       expect(eas.build[v]?.env?.APP_VARIANT).toBe(v);
       expect(eas.build[`${v}-dev`]?.env?.APP_VARIANT).toBe(v);
+      expect(eas.build[`${v}-dev`]?.developmentClient).toBe(true);
     }
+  });
+  it('development builds include the dev client, or the phone build cannot load', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+    expect(pkg.dependencies['expo-dev-client']).toBeTruthy();
+    const readme = readFileSync(join(root, 'README.md'), 'utf8');
+    expect(readme).toContain('EAS environment variables');
+    expect(readme).toContain('expo-dev-client');
+  });
+  it('iOS config does not ask for the microphone or remote push', () => {
+    const cfg = readFileSync(join(root, 'app.config.ts'), 'utf8');
+    expect(cfg).toContain('microphonePermission: false');
+    expect(cfg).toContain('enableRemoteNotifications: false');
+    expect(cfg).not.toContain('NSMicrophoneUsageDescription');
   });
   it('app version matches package.json', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
     const cfg = readFileSync(join(root, 'app.config.ts'), 'utf8');
     expect(cfg).toContain(`version: '${pkg.version}'`);
+    expect(readFileSync(join(root, 'src/lib/version.ts'), 'utf8')).toContain(`APP_VERSION = '${pkg.version}'`);
   });
   it('every tappable area tells VoiceOver what it is', () => {
     for (const f of walk(join(root, 'src')).filter((x) => x.endsWith('.tsx'))) {

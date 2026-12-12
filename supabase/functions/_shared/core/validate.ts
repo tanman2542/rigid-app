@@ -79,6 +79,31 @@ export function cooldownLeft(sentAtMs: number, nowMs: number, seconds = 60): num
   return Math.max(0, Math.ceil((sentAtMs + seconds * 1000 - nowMs) / 1000));
 }
 
+/** Shown when the email is not a login yet. The owner app must not tell Noah to ask Noah. */
+export function unknownEmailMessage(app: 'crew' | 'owner'): string {
+  return app === 'owner'
+    ? "That email isn't the owner account yet. Create it in setup before this app can sign in."
+    : 'That email is not on the crew list. Ask Noah to add you.';
+}
+
+/** Sign-in worked, but there is no profile row. */
+export function missingProfileMessage(app: 'crew' | 'owner'): string {
+  return app === 'owner'
+    ? 'Your sign-in worked, but there is no owner profile for this email yet. Finish setup, then try again.'
+    : "Your sign-in worked, but Noah hasn't added you to the crew list. Ask him to, then try again.";
+}
+
+export function pausedAccountMessage(app: 'crew' | 'owner'): string {
+  return app === 'owner'
+    ? 'This owner account is switched off. Another owner has to turn it back on.'
+    : 'Ask Noah to turn your account back on.';
+}
+
+/** Shown when a build was made without the Supabase address. Plain words, with the setting names for whoever is setting it up. */
+export function notConnectedMessage(): string {
+  return 'This copy of the app is not connected to RIGID yet. Whoever is setting it up adds the project address and anon key (EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY), then installs a new build. Nothing is saved on this phone until then.';
+}
+
 export interface InviteInput { full_name: string; email: string; hourly_rate: number | null }
 
 /** Name and pay rate rules for a crew member (Add crew and Edit). */

@@ -96,6 +96,13 @@ describe('punch queue: clock-out the server already has', () => {
     expect(r.sent).toBe(0);
     expect(r.dropped[0].reason).toBe('the shift was already closed (Auto-closed after 14 h) before your clock-out arrived');
   });
+  it('a lookup with no signal keeps the clock-out queued', async () => {
+    const st = mem(); await enqueue(st, pout('a'));
+    const s: Sender = { insertShift: async () => ({}), closeShift: async () => ({ error: closed }), shiftState: async () => { throw new Error('Network request failed'); } };
+    const r = await flush(st, s);
+    expect(r).toMatchObject({ sent: 0, left: 1, dropped: [] });
+    expect(await st.get()).toHaveLength(1);
+  });
 });
 
 import { droppedLines } from '@/lib/punchQueue';

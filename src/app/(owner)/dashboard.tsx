@@ -12,7 +12,7 @@ import { friendlyError } from '@core/errors.ts';
 import { shareCsv } from '@/lib/share';
 
 import { useOwnerData } from '@/lib/useOwnerData';
-import { setupSteps } from '@core/jobs.ts';
+import { setupIntro, setupSteps } from '@core/jobs.ts';
 import { reportAlert } from '@core/schedule.ts';
 import { colors } from '@/lib/theme';
 
@@ -83,6 +83,7 @@ export default function Dashboard() {
         return (
           <Card>
             <Label>Getting started</Label>
+            <Muted>{setupIntro()}</Muted>
             {steps.map((x) => <Text key={x.label} style={{ marginBottom: 4, color: x.done ? colors.green : colors.ink }}>{x.done ? '✓' : '○'} {x.label}{x.done ? '' : ` (${x.where})`}</Text>)}
           </Card>
         );

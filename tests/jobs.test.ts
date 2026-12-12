@@ -140,6 +140,10 @@ describe('setupSteps', () => {
     const ready = setupSteps({ reportEmail: 'x@y.test', jobs: [{ lat: 40 }], people: [{ role: 'owner', active: true }, { role: 'crew', active: true }] });
     expect(ready.every((s) => s.done)).toBe(true);
     expect(setupSteps({ reportEmail: '  ', jobs: [{ lat: null }], people: [{ role: 'crew', active: false }] }).map((s) => s.done)).toEqual([false, true, false, false]);
+    const { setupIntro } = await import('@core/jobs.ts');
+    expect(setupIntro()).toMatch(/once/);
+    expect(fresh.map((s) => s.label).join(' ')).toMatch(/email/);
+    expect(fresh.map((s) => s.label).join(' ')).toMatch(/Set pin here/);
   });
 });
 

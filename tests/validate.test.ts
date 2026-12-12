@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cooldownLeft, isEmail, validateInvite, parseEmails, parseMoney, validateJob, validateShiftEdit } from '@core/index.ts';
+import { cooldownLeft, isEmail, validateInvite, parseEmails, parseMoney, validateJob, validateShiftEdit, unknownEmailMessage, missingProfileMessage, pausedAccountMessage, notConnectedMessage } from '@core/index.ts';
 
 describe('validate', () => {
   it('emails', () => {
@@ -26,6 +26,18 @@ describe('validate', () => {
     expect(cooldownLeft(1000, 31_500)).toBe(30);
     expect(cooldownLeft(1000, 61_000)).toBe(0);
     expect(cooldownLeft(1000, 999_999)).toBe(0);
+  });
+  it('owner sign-in never tells Noah to ask Noah', () => {
+    expect(unknownEmailMessage('crew')).toMatch(/Ask Noah/);
+    expect(unknownEmailMessage('owner')).not.toMatch(/Ask Noah/);
+    expect(missingProfileMessage('owner')).toMatch(/owner profile/);
+    expect(missingProfileMessage('crew')).toMatch(/crew list/);
+    expect(pausedAccountMessage('owner')).toMatch(/Another owner/);
+    expect(pausedAccountMessage('crew')).toMatch(/Ask Noah/);
+    const plain = notConnectedMessage();
+    expect(plain).toMatch(/not connected/);
+    expect(plain).toContain('EXPO_PUBLIC_SUPABASE_URL');
+    expect(plain).toContain('EXPO_PUBLIC_SUPABASE_ANON_KEY');
   });
   it('checks the add crew form the same way in app and server', () => {
     expect(validateInvite({ full_name: '  Alex   Rivera ', email: ' ALEX@X.co ', hourly_rate: 30.456 })).toEqual({ ok: true, value: { full_name: 'Alex Rivera', email: 'alex@x.co', hourly_rate: 30.46 } });

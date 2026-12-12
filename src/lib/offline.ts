@@ -20,7 +20,8 @@ const sender: Sender = {
     catch (e) { return { error: { message: (e as Error).message } }; }
   },
   shiftState: async (id) => {
-    const { data } = await supabase.from('shifts').select('clock_out_at, offline_out, edit_reason').eq('id', id).maybeSingle();
+    const { data, error } = await supabase.from('shifts').select('clock_out_at, offline_out, edit_reason').eq('id', id).maybeSingle();
+    if (error) throw new Error(error.message);
     return data ?? null;
   },
 };

@@ -1,0 +1,35 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "base": {
+      "node": "22.x",
+      "ios": { "resourceClass": "default" }
+    },
+    "crew-dev": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "APP_VARIANT": "crew" }
+    },
+    "owner-dev": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "APP_VARIANT": "owner" }
+    },
+    "crew": {
+      "extends": "base",
+      "autoIncrement": true,
+      "env": { "APP_VARIANT": "crew" }
+    },
+    "owner": {
+      "extends": "base",
+      "autoIncrement": true,
+      "env": { "APP_VARIANT": "owner" }
+    }
+  },
+  "submit": {
+    "crew": {},
+    "owner": {}
+  }
+}

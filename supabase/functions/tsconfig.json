@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "types": [],
+    "paths": {
+      "npm:@supabase/supabase-js@2": [
+        "../../node_modules/@supabase/supabase-js"
+      ],
+      "@core/*": [
+        "./_shared/core/*"
+      ]
+    }
+  },
+  "include": [
+    "send-report/**/*.ts",
+    "invite-crew/**/*.ts",
+    "delete-account/**/*.ts",
+    "_shared/**/*.ts",
+    "types/*.d.ts",
+    "../../tests/functions.test.ts",
+    "../../tests/fakes/*.ts"
+  ]
+}

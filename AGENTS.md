@@ -39,3 +39,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Working with other agents
+
+More than one AI builder (Claude, Grok Build) works on this repo. To keep the code in one piece:
+
+- Pull before you start (`git pull origin main`), and again before you push.
+- Make small commits with clear messages that say what changed and why.
+- Run `npm run check` before every push. Don't push red.
+- Log each round in `IMPROVEMENT_LOG.md` in the existing style (what changed, why, what was tested).
+- Never commit keys, passwords, real emails or pay rates. Use `.env` (gitignored) and keep `.env.example` as placeholders only.
+- Don't rewrite or reformat code you weren't sent to change.

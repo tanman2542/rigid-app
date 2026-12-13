@@ -84,6 +84,11 @@ export function signInCode(raw: string | null | undefined): string {
   return (raw ?? '').replace(/\D/g, '').slice(0, 8);
 }
 
+/** The address actually used to send and check a code. Trims a pasted space and ignores caps. */
+export function signInEmail(raw: string | null | undefined): string {
+  return (raw ?? '').trim().toLowerCase();
+}
+
 /** Shown when the email is not a login yet. The owner app must not tell Noah to ask Noah. */
 export function unknownEmailMessage(app: 'crew' | 'owner'): string {
   return app === 'owner'
@@ -163,5 +168,6 @@ export function validateKeepDays(v: unknown): { ok: true; value: number } | { ok
 /** Text the owner can send a new crew member so they know how to get in. No links: the install link isn't known until go-live. */
 export function welcomeText(name: string, email: string, company: string): string {
   const first = name.trim().split(/\s+/)[0] || 'there';
-  return `Hi ${first}, you're set up on the ${company} crew app. Install RIGID Crew on your iPhone, open it and sign in with ${email}. It emails you a sign-in code, no password. Clock in when you get to the job and out when you leave.`;
+  const addr = email.trim().toLowerCase();
+  return `Hi ${first}, you're set up on the ${company} crew app. You'll get an Apple TestFlight email. Install the TestFlight app, then install RIGID Crew. Open it and sign in with ${addr}. It emails you a code, no password. Pick the job, tap Clock in when you arrive, and Clock out when you leave. No signal is fine. The punch sends later.`;
 }

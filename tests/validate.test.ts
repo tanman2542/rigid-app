@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cooldownLeft, isEmail, validateInvite, parseEmails, parseMoney, validateJob, validateShiftEdit, unknownEmailMessage, missingProfileMessage, pausedAccountMessage, notConnectedMessage, signInCode } from '@core/index.ts';
+import { cooldownLeft, isEmail, validateInvite, parseEmails, parseMoney, validateJob, validateShiftEdit, unknownEmailMessage, missingProfileMessage, pausedAccountMessage, notConnectedMessage, signInCode, signInEmail } from '@core/index.ts';
 
 describe('validate', () => {
   it('emails', () => {
@@ -33,6 +33,10 @@ describe('validate', () => {
     expect(signInCode('123456789')).toBe('12345678');
     expect(signInCode('abc')).toBe('');
     expect(signInCode(null)).toBe('');
+  });
+  it('sign-in email drops a pasted space and ignores caps', () => {
+    expect(signInEmail('  Sam@X.Test ')).toBe('sam@x.test');
+    expect(signInEmail(null)).toBe('');
   });
   it('owner sign-in never tells Noah to ask Noah', () => {
     expect(unknownEmailMessage('crew')).toMatch(/Ask Noah/);
@@ -103,6 +107,7 @@ describe('welcomeText', () => {
     const t = welcomeText('  Sam Lee ', 'sam@x.test', 'RIGID Steel & Glass');
     expect(t.startsWith('Hi Sam,')).toBe(true);
     expect(t).toContain('sign in with sam@x.test');
+    expect(t).toContain('TestFlight');
     expect(t).not.toMatch(/https?:/);
     expect(welcomeText('', 'a@b.test', 'X').startsWith('Hi there,')).toBe(true);
   });

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { friendlyError } from '@core/errors.ts';
 import { Button, ErrorText, Field, Muted, Screen } from '@/components/ui';
-import { cooldownLeft, isEmail, signInCode, unknownEmailMessage } from '@core/validate.ts';
+import { cooldownLeft, isEmail, signInCode, signInEmail, unknownEmailMessage } from '@core/validate.ts';
 import { supabase } from '@/lib/supabase';
 import { variant } from '@/lib/env';
 
@@ -26,10 +26,11 @@ export default function SignIn() {
 
   async function sendCode() {
     setErr('');
-    if (!isEmail(email)) { setErr('Enter a valid email.'); return; }
+    const addr = signInEmail(email);
+    if (!isEmail(addr)) { setErr('Enter a valid email.'); return; }
     setBusy(true);
     // Only people Noah has invited can sign in (no self sign-up).
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false } });
+    const { error } = await supabase.auth.signInWithOtp({ email: addr, options: { shouldCreateUser: false } });
     setBusy(false);
     if (error) setErr(error.message.includes('not found') || error.message.includes('Signups') ? unknownEmailMessage(variant) : friendlyError(error));
     else { setSent(true); setSentAt(Date.now()); setNow(Date.now()); }
@@ -37,9 +38,10 @@ export default function SignIn() {
 
   async function passwordSignIn() {
     setErr('');
-    if (!isEmail(email)) { setErr('Enter a valid email.'); return; }
+    const addr = signInEmail(email);
+    if (!isEmail(addr)) { setErr('Enter a valid email.'); return; }
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    const { error } = await supabase.auth.signInWithPassword({ email: addr, password });
     setBusy(false);
     if (error) setErr('Email or password is wrong.');
     else router.replace('/');
@@ -48,8 +50,9 @@ export default function SignIn() {
   async function verify() {
     setErr('');
     setBusy(true);
+    const addr = signInEmail(email);
     const token = signInCode(code);
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: 'email' });
+    const { error } = await supabase.auth.verifyOtp({ email: addr, token, type: 'email' });
     setBusy(false);
     if (error) setErr('That code did not work. Check it or send a new one.');
     else router.replace('/');
@@ -77,7 +80,7 @@ export default function SignIn() {
           </>
         ) : (
           <>
-            <Muted>We sent a code to {email}.</Muted>
+            <Muted>We sent a code to {signInEmail(email)}.</Muted>
             <Field label="Code" value={code} onChangeText={(t) => setCode(signInCode(t))} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={8} onSubmitEditing={verify} />
             <ErrorText>{err}</ErrorText>
             <Button title="Sign in" onPress={verify} busy={busy} disabled={signInCode(code).length < 6} />

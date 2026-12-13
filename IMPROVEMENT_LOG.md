@@ -214,5 +214,10 @@ Each round: one improvement, then the full check (typecheck of app and server co
 210. **A refused offline pair keeps both times.** If a clock-in and clock-out saved with no signal are refused together, the red card lists both. Before, the clock-out time was skipped. "Load failed", which some iPhones report instead of "Network request failed", now counts as no signal too. 1 new test. Tested: typecheck, 185 unit tests, 144 database checks, all passing.
 211. **Getting started opens the screen.** Each unfinished setup step is a button. Pinning a site opens the job that has no pin yet. The intro line says to tap an open line. 1 new assertion. Tested: typecheck, 185 unit tests, 144 database checks, all passing.
 212. **Version 0.5.1.** package.json, app.config.ts and src/lib/version.ts all say 0.5.1, marking rounds 209 to 211. Tested: typecheck, 185 unit tests, 144 database checks, all passing.
+213. **Sign-in email ignores a pasted space and caps.** The address used to send and check a code is trimmed and lowercased, and the "we sent a code to" line shows that same address. 1 new test. Tested: typecheck, 186 unit tests, 144 database checks, all passing.
+214. **The text to a new crew member says how to install.** It names TestFlight and RIGID Crew, still with no link, because the install link does not exist until Apple sends the invite. Test updated. Tested: typecheck, 186 unit tests, 144 database checks, all passing.
+215. **How a day works, on the clock screen and in a guide.** Before clock-in, the crew app shows the three steps: clock in, breaks and photos, and what to do with no signal. HOW-TO.md is the same steps plus how to install from TestFlight and how the owner finishes first-time setup. The guide has no web links. 1 new test. Tested: typecheck, 187 unit tests, 144 database checks, all passing.
+216. **Version 0.5.2.** package.json, app.config.ts and src/lib/version.ts all say 0.5.2, marking rounds 213 to 215. Tested: typecheck, 187 unit tests, 144 database checks, all passing.
+
 
 

@@ -145,6 +145,10 @@ describe('setupSteps', () => {
     expect(fresh.map((s) => s.label).join(' ')).toMatch(/email/);
     expect(fresh.map((s) => s.label).join(' ')).toMatch(/Set pin here/);
     expect(setupSteps({ reportEmail: null, jobs: [{ id: 'j1', lat: null }], people: [] }).map((s) => s.href)).toEqual(['/reports', '/jobs', '/jobs/j1', '/crew']);
+    const { crewDaySteps } = await import('@core/jobs.ts');
+    expect(crewDaySteps()).toHaveLength(3);
+    expect(crewDaySteps()[0]).toMatch(/Clock in/);
+    expect(crewDaySteps()[2]).toMatch(/Do not delete the app/);
   });
 });
 

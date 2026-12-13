@@ -122,6 +122,15 @@ export function setupSteps(x: { reportEmail: string | null; jobs: (Pick<Job, 'la
   ];
 }
 
+/** Three lines on the crew clock screen, before anyone is on the clock. Same words as HOW-TO.md. */
+export function crewDaySteps(): string[] {
+  return [
+    'Pick the job and tap Clock in. Allow location when asked. It is saved only then and at clock out, not all day.',
+    'Tap Start break for lunch, then End break. Tap Clock out when you leave. Add a photo if the work should be seen.',
+    'No signal is fine. The punch stays on this phone and sends when you have service. Do not delete the app until it sends.',
+  ];
+}
+
 /** Job details to text the crew: where, when and Noah's crew notes. Never money or private notes. */
 export function jobSheetText(job: Pick<Job, 'name' | 'address' | 'lat' | 'lng' | 'crew_notes' | 'start_date' | 'due_date'>, company = 'RIGID'): string {
   const lines = [`${company} job: ${job.name}`];

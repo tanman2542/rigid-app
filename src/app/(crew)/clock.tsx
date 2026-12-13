@@ -5,7 +5,7 @@ import { Button, Card, ErrorText, Label, Loading, Muted, Screen } from '@/compon
 import { currentWeek, forgotNote, formatHours, formatLocalTime, formatTimer, hoursInPeriod, looksForgotten, shiftHours, todayHours, workedMs } from '@core/time.ts';
 import { overtimeHeadsUp } from '@core/payroll.ts';
 import { directionsUrl, distanceFeet, formatDistance, isOnSite } from '@core/geo.ts';
-import { crewJobOrder, defaultJob } from '@core/jobs.ts';
+import { crewDaySteps, crewJobOrder, defaultJob } from '@core/jobs.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@/lib/auth';
 import { appSettings, crewJobs, myJobNames, myShifts, openShift, type CrewJob, type ShiftRow } from '@/lib/data';
@@ -324,6 +324,10 @@ export default function Clock() {
       ) : (
         <>
           <Label>Pick your job</Label>
+          <Card>
+            <Label>How a day works</Label>
+            {crewDaySteps().map((line) => <Muted key={line}>{line}</Muted>)}
+          </Card>
           {jobs.length === 0 && <Muted>No active jobs yet. Ask Noah to add one.</Muted>}
           {crewJobOrder(jobs).map((j) => (
             <Pressable key={j.id} onPress={() => setJobId(j.id)} accessibilityRole="radio" accessibilityState={{ selected: j.id === jobId }}

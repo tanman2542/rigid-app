@@ -18,7 +18,7 @@ Expo (React Native, TypeScript) · Supabase (Postgres with row level security, A
 - `supabase/functions/send-report/` hourly email job (and the owner's test send). `invite-crew/` owner adds crew. `delete-account/` in-app account deletion (Apple requires it).
 - `supabase/migrations/` database tables, security rules, storage, schedule.
 - `tests/` unit tests (vitest) and database rule tests (local Postgres).
-- `SPEC.md` full build spec. `IMPROVEMENT_LOG.md` what changed in each round. `PRIVACY.md` draft privacy policy and App Store privacy answers.
+- `SPEC.md` full build spec. `IMPROVEMENT_LOG.md` what changed in each round. `PRIVACY.md` draft privacy policy and App Store privacy answers. `HOW-TO.md` how the owner and crew download the apps and use them.
 
 ## Check everything
 ```bash

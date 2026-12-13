@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { crewDaySteps } from '@core/jobs.ts';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -83,6 +84,14 @@ describe('repo hygiene', () => {
     expect(cfg).toContain('microphonePermission: false');
     expect(cfg).toContain('enableRemoteNotifications: false');
     expect(cfg).not.toContain('NSMicrophoneUsageDescription');
+  });
+  it('HOW-TO.md matches the crew day steps and names TestFlight, with no install link', () => {
+    const guide = readFileSync(join(root, 'HOW-TO.md'), 'utf8');
+    for (const line of crewDaySteps()) expect(guide).toContain(line);
+    expect(guide).toContain('TestFlight');
+    expect(guide).toContain('RIGID Owner');
+    expect(guide).toContain('RIGID Crew');
+    expect(guide).not.toMatch(/https?:\/\//);
   });
   it('app version matches package.json', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };

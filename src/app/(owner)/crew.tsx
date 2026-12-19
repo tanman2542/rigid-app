@@ -12,6 +12,7 @@ import { useOwnerData } from '@/lib/useOwnerData';
 import { supabase } from '@/lib/supabase';
 import { functionError } from '@/lib/functionError';
 import { colors } from '@/lib/theme';
+import { isStandalone } from '@/lib/env';
 
 // Computed when the screen opens, not when the app starts, so it never goes stale.
 // 36 days covers this week plus the last 4 full weeks of history.
@@ -82,7 +83,9 @@ export default function Crew() {
     const { data: res, error: e } = await supabase.functions.invoke('invite-crew', { body: check.value });
     setBusy(false);
     if (e || res?.error) { setErr(res?.error ?? (await functionError(e))); return; }
-    setMsg(`Added ${check.value.full_name}. Tell them to install RIGID Crew and sign in with ${check.value.email}. The app emails them a code.`);
+    setMsg(isStandalone
+      ? `Added ${check.value.full_name}. They are on this Owner copy. Open RIGID Crew and tap Alex or Jordan to try clocking in. New names stay in this app until real accounts are connected.`
+      : `Added ${check.value.full_name}. Tell them to install RIGID Crew and sign in with ${check.value.email}. The app emails them a code.`);
     setWelcome(welcomeText(check.value.full_name, check.value.email, 'RIGID Steel & Glass'));
     setInvite({ name: '', email: '', rate: '' }); reload();
   }

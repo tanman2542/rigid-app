@@ -34,4 +34,7 @@ describe('eas build connection', () => {
   it('allows a phone build that has a real address and key', () => {
     expect(easBuildEnvError({ EAS_BUILD: 'true', EXPO_PUBLIC_SUPABASE_URL: 'https://abcdcompany.supabase.co', EXPO_PUBLIC_SUPABASE_ANON_KEY: 'a'.repeat(40) })).toBeNull();
   });
+  it('allows a phone build with no keys, so a standalone copy can be installed', () => {
+    expect(easBuildEnvError({ EAS_BUILD: 'true' })).toBeNull();
+  });
 });

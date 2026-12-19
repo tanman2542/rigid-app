@@ -9,6 +9,7 @@ import { formatMoney } from '@core/costing.ts';
 import { queueStore } from '@/lib/offline';
 import { photoStore } from '@/lib/photos';
 import { versionLabel } from '@/lib/version';
+import { isStandalone } from '@/lib/env';
 import { useAuth } from '@/lib/auth';
 import { ShiftHistory } from '@/components/ShiftHistory';
 import { appSettings, crewJobs, myJobNames, myShifts, type ShiftRow } from '@/lib/data';
@@ -22,7 +23,7 @@ export default function Week() {
     const parts = [waiting ? `${waiting} punch${waiting === 1 ? '' : 'es'}` : '', pics ? `${pics} photo${pics === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
     const msg = parts
       ? `${parts} saved on this phone and not sent yet. They send the next time you sign in on this phone. Sign out anyway?`
-      : 'You will need a new email code to sign back in.';
+      : isStandalone ? 'You can tap your name to sign back in. Hours stay on this phone.' : 'You will need a new email code to sign back in.';
     Alert.alert('Sign out?', msg, [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => { signOut(); } }]);
   }
   const [rows, setRows] = useState<ShiftRow[]>([]);

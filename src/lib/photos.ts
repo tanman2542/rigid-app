@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import { isNetworkError, uuid } from './punchQueue';
 import { enqueuePhoto, flushPhotos, shrinkSteps, type PhotoStore, type PhotoUploader } from './photoQueue';
@@ -32,11 +33,16 @@ export async function syncPhotos(userId: string) {
 
 /** Copies the shrunk photo out of the cache, so iOS can't clear it before it uploads. */
 async function keepLocal(uri: string, id: string): Promise<string> {
-  const dir = new Directory(Paths.document, 'pending-photos');
-  if (!dir.exists) dir.create({ intermediates: true });
-  const dest = new File(dir, `${id}.jpg`);
-  await new File(uri).copy(dest);
-  return dest.uri;
+  try {
+    const dir = new Directory(Paths.document, 'pending-photos');
+    if (!dir.exists) dir.create({ intermediates: true });
+    const dest = new File(dir, `${id}.jpg`);
+    await new File(uri).copy(dest);
+    return dest.uri;
+  } catch {
+    // Web and some Expo Go setups cannot copy into app documents. Keep the picker URI.
+    return uri;
+  }
 }
 
 /**
@@ -44,14 +50,30 @@ async function keepLocal(uri: string, id: string): Promise<string> {
  * With no signal (or a shift that hasn't sent yet) it's saved on the phone and sent later.
  */
 export async function addShiftPhoto(opts: { shiftId: string; jobId: string; userId: string; source: 'camera' | 'library'; caption?: string; offline?: boolean }): Promise<{ status: 'added' | 'queued' | 'cancelled' | 'denied'; path?: string }> {
-  const perm = opts.source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!perm.granted) return { status: 'denied' };
-  const pick = opts.source === 'camera'
-    ? await ImagePicker.launchCameraAsync({ mediaTypes: 'images', quality: 0.8 })
-    : await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.8 });
-  if (pick.canceled || !pick.assets?.[0]) return { status: 'cancelled' };
-  const a = pick.assets[0];
-  const small = await manipulateAsync(a.uri, shrinkSteps(a.width, a.height), { compress: 0.7, format: SaveFormat.JPEG });
+  let a: { uri: string; width?: number; height?: number } | null = null;
+  if (Platform.OS === 'web') {
+    a = await pickWebPhoto(opts.source);
+    if (!a) return { status: 'cancelled' };
+  } else {
+    let perm;
+    try {
+      perm = opts.source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    } catch {
+      throw new Error('Photos are not available in this browser or Expo Go setup. Clock in, notes and hours still work.');
+    }
+    if (!perm.granted) return { status: 'denied' };
+    const pick = opts.source === 'camera'
+      ? await ImagePicker.launchCameraAsync({ mediaTypes: 'images', quality: 0.8 }).catch(() => ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.8 }))
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.8 });
+    if (pick.canceled || !pick.assets?.[0]) return { status: 'cancelled' };
+    a = pick.assets[0];
+  }
+  let small: { uri: string };
+  try {
+    small = await manipulateAsync(a.uri, shrinkSteps(a.width, a.height), { compress: 0.7, format: SaveFormat.JPEG });
+  } catch {
+    small = { uri: a.uri };
+  }
   const id = uuid();
   const path = `${opts.userId}/${opts.shiftId}/${id}.jpg`;
   const row = { id, shift_id: opts.shiftId, job_id: opts.jobId, user_id: opts.userId, path, caption: opts.caption ?? null };
@@ -78,4 +100,24 @@ export async function removePhoto(userId: string, path: string): Promise<void> {
   if (error) throw new Error(error.message);
   if (!data?.length) throw new Error('That photo can no longer be removed from this phone. Ask Noah to delete it.');
   await supabase.storage.from('job-photos').remove([path]);
+}
+
+/** Safari file picker, including the camera on iPhone when the user taps Take photo. */
+function pickWebPhoto(source: 'camera' | 'library'): Promise<{ uri: string; width?: number; height?: number } | null> {
+  type FileInput = { type: string; accept: string; files?: { length: number; [i: number]: Blob } | null; onchange: (() => void) | null; oncancel: (() => void) | null; setAttribute(n: string, v: string): void; click(): void };
+  const doc = (globalThis as { document?: { createElement: (t: string) => FileInput } }).document;
+  if (!doc) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const input = doc.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    if (source === 'camera') input.setAttribute('capture', 'environment');
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) { resolve(null); return; }
+      resolve({ uri: URL.createObjectURL(file) });
+    };
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
 }

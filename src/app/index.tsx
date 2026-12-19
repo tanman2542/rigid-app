@@ -1,20 +1,12 @@
 import { Redirect } from 'expo-router';
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 import { Button, Loading, Muted, Screen, H1 } from '@/components/ui';
-import { missingProfileMessage, notConnectedMessage, pausedAccountMessage } from '@core/validate.ts';
+import { missingProfileMessage, pausedAccountMessage } from '@core/validate.ts';
 import { useAuth } from '@/lib/auth';
-import { isConfigured, variant } from '@/lib/env';
+import { variant } from '@/lib/env';
 
 export default function Index() {
   const { loading, session, profile, profileStatus, refreshProfile, signOut } = useAuth();
-  if (!isConfigured) {
-    return (
-      <Screen style={{ justifyContent: 'center' }}>
-        <H1>Setup needed</H1>
-        <Muted>{notConnectedMessage()}</Muted>
-      </Screen>
-    );
-  }
   if (loading) return <Loading />;
   if (!session) return <Redirect href="/sign-in" />;
   if (!profile && profileStatus === 'missing') {
@@ -30,6 +22,6 @@ export default function Index() {
     if (profile.role !== 'owner') return <Screen style={{ justifyContent: 'center' }}><H1>Owner app</H1><Muted>This app is for the owner. Use RIGID Crew to clock in.</Muted></Screen>;
     return <Redirect href="/dashboard" />;
   }
-  if (!profile.location_consent_at) return <Redirect href="/consent" />;
+  if (!profile.location_consent_at && Platform.OS !== 'web') return <Redirect href="/consent" />;
   return <Redirect href="/clock" />;
 }

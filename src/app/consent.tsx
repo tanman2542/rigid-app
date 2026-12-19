@@ -27,7 +27,7 @@ export default function Consent() {
         <Text style={{ fontSize: 16, lineHeight: 23 }}>
           When you clock in or out, the app saves where you are at that moment so Noah can see you were at the job site.{'\n\n'}
           It does not follow you during the day or after work.{'\n\n'}
-          You can turn location off any time in iPhone Settings. You can still clock in without it, but your shift will show "location unknown".
+          You can turn location off any time in iPhone Settings or the browser. You can still clock in without it, but your shift will show "location unknown".
         </Text>
       </Card>
       <Button title="Allow location and continue" onPress={() => agree(true)} busy={busy} />

@@ -280,8 +280,8 @@ export default function Clock() {
         <Card style={{ borderColor: colors.amber }}>
           <Text style={{ fontWeight: '700' }}>Location is off for this app</Text>
           <Muted>Your punches will show location unknown. It is only read when you clock in or out.</Muted>
-          <Button title={locStatus === 'ask' ? 'Turn on location' : 'Open iPhone Settings'} kind="secondary"
-            onPress={async () => { if (locStatus === 'ask') { await askLocationPermission(); setLocStatus(await locationStatus()); } else Linking.openSettings(); }} />
+          <Button title={locStatus === 'ask' ? 'Turn on location' : Platform.OS === 'web' ? 'Location is blocked in this browser' : 'Open iPhone Settings'} kind="secondary"
+            onPress={async () => { if (locStatus === 'ask') { await askLocationPermission(); setLocStatus(await locationStatus()); } else if (Platform.OS !== 'web') Linking.openSettings(); }} />
         </Card>
       )}
       {queuedPhotos > 0 && <Card style={{ borderColor: colors.amber }}><Text style={{ color: colors.amber, fontWeight: '700' }}>{queuedPhotos} photo{queuedPhotos === 1 ? '' : 's'} saved on this phone. They upload when you have signal.</Text></Card>}

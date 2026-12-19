@@ -14,7 +14,7 @@ const config: ExpoConfig = {
   name: isOwner ? 'RIGID Owner' : 'RIGID Crew',
   slug: isOwner ? 'rigid-owner' : 'rigid-crew',
   scheme: isOwner ? 'rigidowner' : 'rigidcrew',
-  version: '0.5.2',
+  version: '0.6.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -38,6 +38,18 @@ const config: ExpoConfig = {
     // microphonePermission false: these apps take photos only. The default asks for the microphone.
     ['expo-image-picker', { cameraPermission: cameraText, photosPermission: photosText, microphonePermission: false }],
   ],
+  web: {
+    output: 'single',
+    favicon: './assets/favicon.png',
+    name: isOwner ? 'RIGID Owner' : 'RIGID Crew',
+    shortName: isOwner ? 'RIGID Owner' : 'RIGID Crew',
+    lang: 'en',
+    themeColor: '#C3161C',
+    backgroundColor: '#F6F6F6',
+    display: 'standalone',
+    orientation: 'portrait',
+    description: isOwner ? 'RIGID Owner: jobs, hours, crew and reports.' : 'RIGID Crew: clock in, breaks, photos and weekly hours.',
+  },
   extra: { variant },
 };
 

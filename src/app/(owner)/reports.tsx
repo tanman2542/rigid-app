@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { friendlyError } from '@core/errors.ts';
 import { Button, Card, ErrorText, Field, Label, Loading, Muted } from '@/components/ui';
 import { US_ZONES, parseEmails, validateCompanySettings, validateKeepDays } from '@core/validate.ts';
@@ -13,6 +13,7 @@ import { supabase } from '@/lib/supabase';
 import { functionError } from '@/lib/functionError';
 import { colors } from '@/lib/theme';
 import { versionLabel } from '@/lib/version';
+import { isStandalone } from '@/lib/env';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 type S = { timezone: string; report_email: string | null; report_frequency: 'daily' | 'weekly'; report_weekday: number; report_hour: number; default_hourly_rate: number; overtime_weekly_hours: number; labor_burden_pct?: number; company_name: string; auto_close_hours: number; location_keep_days?: number };
@@ -30,6 +31,12 @@ export default function Reports() {
   const [testing, setTesting] = useState(false);
   async function sendTest() {
     setTesting(true); setErr(''); setSaved('');
+    if (isStandalone) {
+      await showPreview();
+      setTesting(false);
+      setSaved('Email is not connected on this phone. The report is shown below. Copy or share it if you want to send it yourself.');
+      return;
+    }
     const { data, error } = await supabase.functions.invoke('send-report', { body: { test: true } });
     setTesting(false);
     if (error || data?.error) setErr(`Test failed: ${data?.error ?? await functionError(error)}`);
@@ -117,10 +124,12 @@ export default function Reports() {
             ))}
           </View>
         )}
-        <Muted>{s.report_email ? `Goes to ${s.report_email} ${when}. Next one: ${formatLocal(nextScheduledAt(s, new Date()), s.timezone)}.` : 'No email set, so no report is sent yet.'}</Muted>
+        <Muted>{isStandalone ? 'This phone is not sending email. Preview the report here, then copy or share it.' : s.report_email ? `Goes to ${s.report_email} ${when}. Next one: ${formatLocal(nextScheduledAt(s, new Date()), s.timezone)}.` : 'No email set, so no report is sent yet.'}</Muted>
         <Button title={preview ? 'Hide preview' : 'Preview the last report here'} kind="secondary" onPress={() => (preview ? setPreview(null) : showPreview())} accessibilityHint="Shows the email text on this phone without sending anything" />
-        {preview ? <Card><Text selectable style={{ fontFamily: 'Menlo', fontSize: 12 }}>{preview}</Text><Muted>Photo links are left out of the preview.</Muted></Card> : null}
-        {s.report_email ? <Button title={testing ? 'Sending test...' : 'Send a test report now'} kind="secondary" disabled={testing} onPress={sendTest} /> : null}
+        {preview ? <Card><Text selectable style={{ fontFamily: 'Menlo', fontSize: 12 }}>{preview}</Text><Muted>Photo links are left out of the preview.</Muted>
+          {isStandalone ? <Button title="Share this preview" kind="secondary" onPress={() => Share.share({ message: preview, title: 'RIGID hours report' }).catch(() => undefined)} /> : null}
+        </Card> : null}
+        {s.report_email || isStandalone ? <Button title={testing ? (isStandalone ? 'Building preview...' : 'Sending test...') : (isStandalone ? 'Preview a test report' : 'Send a test report now')} kind="secondary" disabled={testing} onPress={sendTest} /> : null}
         <ErrorText>{err}</ErrorText>
         {saved ? <Text style={{ color: colors.green }}>{saved}</Text> : null}
       </Card>
@@ -152,7 +161,7 @@ export default function Reports() {
           <Text key={r.period_start} style={{ color: r.status === 'failed' ? colors.red : colors.ink }}>{formatLocalDate(r.period_start, s.timezone)}: {r.status === 'sent' ? `sent${r.sent_to ? ` to ${r.sent_to}` : ''}` : r.status}{r.error ? ` (${r.error.slice(0, 80)})` : ''}</Text>
         ))}
       </Card>
-      <Button title="Sign out" kind="secondary" onPress={() => Alert.alert('Sign out?', 'You will need a new email code to sign back in.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => { signOut(); } }])} />
+      <Button title="Sign out" kind="secondary" onPress={() => Alert.alert('Sign out?', isStandalone ? 'You can tap your name to sign back in. Data stays on this phone.' : 'You will need a new email code to sign back in.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => { signOut(); } }])} />
       <Button title="Delete my account" kind="secondary" onPress={() => Alert.alert('Delete your account?', 'Your login and name are removed. If you are the only owner, make someone else the owner first.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: async () => {

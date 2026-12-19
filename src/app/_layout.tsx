@@ -4,6 +4,9 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/ui';
 import { AuthProvider } from '@/lib/auth';
 import { colors } from '@/lib/theme';
+import { installWebAlerts } from '@/lib/webAlert';
+
+installWebAlerts();
 
 export default function RootLayout() {
   return (

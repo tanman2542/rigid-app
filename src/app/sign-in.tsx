@@ -1,13 +1,70 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, Text } from 'react-native';
 import { friendlyError } from '@core/errors.ts';
-import { Button, ErrorText, Field, Muted, Screen } from '@/components/ui';
+import { Button, Card, ErrorText, Field, Muted, Screen } from '@/components/ui';
 import { cooldownLeft, isEmail, signInCode, signInEmail, unknownEmailMessage } from '@core/validate.ts';
-import { supabase } from '@/lib/supabase';
-import { variant } from '@/lib/env';
+import { supabase, localBackend } from '@/lib/supabase';
+import { isStandalone, variant } from '@/lib/env';
+import { colors } from '@/lib/theme';
 
 export default function SignIn() {
+  if (isStandalone) return <LocalSignIn />;
+  return <RemoteSignIn />;
+}
+
+function LocalSignIn() {
+  const [people, setPeople] = useState<{ id: string; full_name: string; role: string; email: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    localBackend?.auth.listPeople().then((rows) => {
+      setPeople(variant === 'owner' ? rows.filter((p) => p.role === 'owner') : rows.filter((p) => p.role === 'crew'));
+    }).catch((e: Error) => setErr(friendlyError(e)));
+  }, []);
+
+  async function enter(id: string) {
+    setErr(''); setBusy(true);
+    const { error } = await localBackend!.auth.signInLocal(id);
+    setBusy(false);
+    if (error) setErr(error.message);
+    else router.replace('/');
+  }
+
+  async function reset() {
+    setBusy(true); setErr('');
+    await localBackend?.auth.resetSampleData();
+    const rows = await localBackend?.auth.listPeople() ?? [];
+    setPeople(variant === 'owner' ? rows.filter((p) => p.role === 'owner') : rows.filter((p) => p.role === 'crew'));
+    setBusy(false);
+  }
+
+  return (
+    <Screen style={{ justifyContent: 'center' }}>
+      <Image source={require('../../assets/logo.png')} style={{ width: 220, height: 110, alignSelf: 'center', marginBottom: 24 }} resizeMode="contain" accessibilityLabel="RIGID Steel and Glass" />
+      <Muted>{variant === 'owner' ? 'Owner sign in' : 'Crew sign in'}</Muted>
+      <Card>
+        <Text style={{ fontSize: 16, lineHeight: 23, marginBottom: 8 }}>
+          This copy runs on this phone only. No email code and no online account. Sample jobs and crew are already loaded so you can try every screen.
+        </Text>
+        <Muted>Crew and Owner stay separate. A punch in one app does not show up in the other until real accounts are connected.</Muted>
+      </Card>
+      {people.map((p) => (
+        <Pressable key={p.id} onPress={() => enter(p.id)} accessibilityRole="button" accessibilityLabel={`Continue as ${p.full_name}`}
+          style={{ padding: 14, borderRadius: 12, marginBottom: 8, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.line }}>
+          <Text style={{ fontSize: 17, fontWeight: '700' }}>{p.full_name}</Text>
+          <Muted>{p.role === 'owner' ? 'Owner' : 'Crew'} · {p.email}</Muted>
+        </Pressable>
+      ))}
+      <ErrorText>{err}</ErrorText>
+      {people.length === 0 && !err ? <Muted>Loading names…</Muted> : null}
+      <Button title="Start over with sample data" kind="secondary" onPress={reset} busy={busy} />
+    </Screen>
+  );
+}
+
+function RemoteSignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);

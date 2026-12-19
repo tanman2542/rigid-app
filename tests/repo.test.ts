@@ -93,6 +93,17 @@ describe('repo hygiene', () => {
     expect(guide).toContain('RIGID Crew');
     expect(guide).not.toMatch(/https?:\/\//);
   });
+  it('web builds stay two separate Crew and Owner folders', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
+    expect(pkg.scripts['build:web:crew']).toContain('build-web.mjs crew');
+    expect(pkg.scripts['build:web:owner']).toContain('build-web.mjs owner');
+    const script = readFileSync(join(root, 'scripts/build-web.mjs'), 'utf8');
+    expect(script).toContain("dist-crew");
+    expect(script).toContain("dist-owner");
+    expect(readFileSync(join(root, 'public/_redirects'), 'utf8')).toMatch(/\/index\.html\s+200/);
+    const env = readFileSync(join(root, 'src/lib/env.ts'), 'utf8');
+    expect(env).not.toMatch(/setAppVariant|localStorage/);
+  });
   it('app version matches package.json', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
     const cfg = readFileSync(join(root, 'app.config.ts'), 'utf8');

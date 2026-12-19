@@ -1,0 +1,16 @@
+{
+  "name": "RIGID Crew",
+  "short_name": "RIGID Crew",
+  "description": "RIGID Crew: clock in, breaks, photos and weekly hours.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F6F6",
+  "theme_color": "#C3161C",
+  "lang": "en",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

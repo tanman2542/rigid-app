@@ -1,9 +1,13 @@
 import * as Notifications from 'expo-notifications';
 import { breakReminder, clockInReminders, clockOutReminders } from '@core/schedule.ts';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
-});
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+  });
+} catch {
+  // Safari and some browsers have no notification scheduler. Clock in still works.
+}
 
 /**
  * Local reminders only (no push server). Clears old ones, then schedules

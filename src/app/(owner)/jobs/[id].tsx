@@ -14,7 +14,7 @@ import { getSettings, jobExpenses, jobPayments, profiles, shiftsForJob, type Exp
 import { JobMoney } from '@/components/JobMoney';
 import { PhotoStrip } from '@/components/PhotoStrip';
 import { CrewOnJob } from '@/components/CrewOnJob';
-import { readLocation } from '@/lib/location';
+import { locationOptionalOnWeb, readLocation } from '@/lib/location';
 import { directionsUrl } from '@core/geo.ts';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
@@ -71,6 +71,7 @@ export default function JobDetail() {
     ]);
   }
   async function pinHere() {
+    if (locationOptionalOnWeb()) { setErr('Site pin is optional on the website. The job still works without it.'); return; }
     const loc = await readLocation();
     if (!loc) { setErr('Could not read your location. Allow location for this app and try again on site.'); return; }
     const { error } = await supabase.from('jobs').update({ lat: loc.lat, lng: loc.lng }).eq('id', id);
@@ -166,7 +167,7 @@ export default function JobDetail() {
             </Pressable>
           ))}
         </View>
-        <Button title={job.lat != null ? 'Move site pin to where I am' : 'Set site pin to where I am'} kind="secondary" onPress={pinHere} />
+        {locationOptionalOnWeb() ? <Muted>Site pin is optional on the website. Clock-in still works without it.</Muted> : <Button title={job.lat != null ? 'Move site pin to where I am' : 'Set site pin to where I am'} kind="secondary" onPress={pinHere} />}
         <Button title="Text job details to crew" kind="secondary" onPress={() => Share.share({ message: jobSheetText(job) }).catch(() => undefined)} accessibilityHint="Address, directions, dates and crew notes. No money or private notes." />
         <Button title="Copy as a new bid" kind="secondary" onPress={duplicate} />
         <Muted>{job.lat != null ? `Site pin set, ${job.geofence_ft ?? 300} ft radius.` : 'No site pin yet, so on-site checks show as unknown.'}</Muted>

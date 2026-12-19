@@ -48,6 +48,7 @@ Standalone notes:
 - Data stays on that browser or phone. Crew and Owner each keep their own copy until real accounts are connected.
 - **Start over with sample data** on the sign-in screen resets the sample company.
 - Photos use the camera or library when the device allows it. If a browser or Expo Go cannot open the camera, clock-in, notes, and hours still work.
+- On the website, location is optional. Safari is never asked for GPS, and clock in, clock out, and jobs still work.
 - CSV export downloads in the browser, or opens the share sheet on a phone.
 - **Preview a test report** shows the hours report on screen. Copy or share it. Email sending waits until Resend is connected.
 

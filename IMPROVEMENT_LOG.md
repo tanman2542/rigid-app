@@ -220,6 +220,7 @@ Each round: one improvement, then the full check (typecheck of app and server co
 216. **Version 0.5.2.** package.json, app.config.ts and src/lib/version.ts all say 0.5.2, marking rounds 213 to 215. Tested: typecheck, 187 unit tests, 144 database checks, all passing.
 217. **Standalone mode with no third-party accounts.** Without Supabase env vars the apps keep data and sign-in on the phone: tap a sample name, clock in and out, review jobs and hours, preview the report. The online Supabase and Resend path is unchanged when those two settings are filled in. README and HOW-TO explain the zero-setup run. Tested: typecheck and unit tests, including new standalone backend tests.
 218. **Separate Crew and Owner web builds.** `npm run build:web:crew` writes `dist-crew/` and `npm run build:web:owner` writes `dist-owner/`, each with SPA redirects and iPhone Home Screen tags. The two apps stay separate: a Crew build cannot switch into Owner. Tested: typecheck, unit tests, both web exports.
+219. **Website never asks Safari for location.** Clock in, clock out, consent and job pins no longer call browser geolocation. Punches save as location unknown, and every other Crew and Owner screen stays the same. Tested: typecheck and unit tests.
 
 
 

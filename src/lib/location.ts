@@ -3,33 +3,15 @@ import { Platform } from 'react-native';
 
 export interface Reading { lat: number; lng: number; accuracy_m: number | null }
 
-type BrowserGeo = { getCurrentPosition: (ok: (pos: { coords: { latitude: number; longitude: number; accuracy: number | null } }) => void, err: () => void, opts?: { enableHighAccuracy?: boolean; timeout?: number; maximumAge?: number }) => void };
-
-function browserGeo(): BrowserGeo | null {
-  try {
-    return (globalThis as { navigator?: { geolocation?: BrowserGeo } }).navigator?.geolocation ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function readBrowserLocation(timeoutMs: number): Promise<Reading | null> {
-  const geo = browserGeo();
-  if (!geo) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    const t = setTimeout(() => resolve(null), timeoutMs);
-    geo.getCurrentPosition(
-      (pos) => { clearTimeout(t); resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy_m: pos.coords.accuracy ?? null }); },
-      () => { clearTimeout(t); resolve(null); },
-      { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 60_000 },
-    );
-  });
+/** Web never asks Safari for location. Clock in, clock out and jobs keep working without it. */
+export function locationOptionalOnWeb(): boolean {
+  return Platform.OS === 'web';
 }
 
 /** One reading at clock in or out. Returns null if denied or it takes too long. Never blocks clocking. */
 export async function readLocation(timeoutMs = 8000): Promise<Reading | null> {
+  if (locationOptionalOnWeb()) return null;
   try {
-    if (Platform.OS === 'web') return readBrowserLocation(timeoutMs);
     const perm = await Location.getForegroundPermissionsAsync();
     if (!perm.granted) return null;
     const pos = await Promise.race([
@@ -48,8 +30,8 @@ export async function readLocation(timeoutMs = 8000): Promise<Reading | null> {
 }
 
 export async function askLocationPermission(): Promise<boolean> {
+  if (locationOptionalOnWeb()) return false;
   try {
-    if (Platform.OS === 'web') return !!(await readBrowserLocation(8000));
     const r = await Location.requestForegroundPermissionsAsync();
     return r.granted;
   } catch {
@@ -60,8 +42,8 @@ export async function askLocationPermission(): Promise<boolean> {
 export type LocationStatus = 'granted' | 'ask' | 'blocked';
 /** Whether the app can read location, can still ask, or must send the user to iPhone Settings. */
 export async function locationStatus(): Promise<LocationStatus> {
+  if (locationOptionalOnWeb()) return 'granted'; // hide the nag banner; punches save as location unknown
   try {
-    if (Platform.OS === 'web') return browserGeo() ? 'ask' : 'blocked';
     const p = await Location.getForegroundPermissionsAsync();
     return p.granted ? 'granted' : p.canAskAgain ? 'ask' : 'blocked';
   } catch { return 'granted'; } // don't nag when the check itself fails

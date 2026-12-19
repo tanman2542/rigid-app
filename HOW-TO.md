@@ -23,6 +23,7 @@ When the two websites are up:
 1. Open the **RIGID Crew** site in Safari. Tap a sample crew name and try clock in.
 2. Open the **RIGID Owner** site in Safari. Tap **Noah**.
 3. To keep an icon on the Home Screen: Safari Share, then **Add to Home Screen**. The Crew icon says RIGID Crew. The Owner icon says RIGID Owner.
+4. The website does not ask for location. Clock in, clock out, and jobs still work.
 
 There is no button that turns Crew into Owner.
 

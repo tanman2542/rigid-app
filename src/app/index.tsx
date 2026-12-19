@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 import { Button, Loading, Muted, Screen, H1 } from '@/components/ui';
 import { missingProfileMessage, pausedAccountMessage } from '@core/validate.ts';
 import { useAuth } from '@/lib/auth';
@@ -22,6 +22,6 @@ export default function Index() {
     if (profile.role !== 'owner') return <Screen style={{ justifyContent: 'center' }}><H1>Owner app</H1><Muted>This app is for the owner. Use RIGID Crew to clock in.</Muted></Screen>;
     return <Redirect href="/dashboard" />;
   }
-  if (!profile.location_consent_at) return <Redirect href="/consent" />;
+  if (!profile.location_consent_at && Platform.OS !== 'web') return <Redirect href="/consent" />;
   return <Redirect href="/clock" />;
 }

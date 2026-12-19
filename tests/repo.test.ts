@@ -103,6 +103,10 @@ describe('repo hygiene', () => {
     expect(readFileSync(join(root, 'public/_redirects'), 'utf8')).toMatch(/\/index\.html\s+200/);
     const env = readFileSync(join(root, 'src/lib/env.ts'), 'utf8');
     expect(env).not.toMatch(/setAppVariant|localStorage/);
+    const loc = readFileSync(join(root, 'src/lib/location.ts'), 'utf8');
+    expect(loc).toContain('locationOptionalOnWeb');
+    expect(loc).not.toMatch(/navigator\.geolocation/);
+    expect(loc).toMatch(/if \(locationOptionalOnWeb\(\)\) return null/);
   });
   it('app version matches package.json', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
